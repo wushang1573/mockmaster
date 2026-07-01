@@ -1,9 +1,10 @@
 import { HomePage } from './pages/HomePage';
 import { InterviewPage } from './pages/InterviewPage';
 import { ReportPage } from './pages/ReportPage';
+import { HistoryPage } from './pages/HistoryPage';
 import { useState } from 'react';
 
-type View = 'home' | 'interview' | 'report';
+type View = 'home' | 'interview' | 'report' | 'history';
 
 function App() {
   const [view, setView] = useState<View>('home');
@@ -21,12 +22,20 @@ function App() {
             MOCK<span className="text-[#E8C547]">MASTER</span>
           </span>
         </div>
-        <div className="flex items-center gap-1">
+        <nav className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setView('history')}
+            className="h-8 px-2.5 border border-white/12 rounded-[2px] text-[0.65rem] font-mono tracking-[0.03em] text-white/50 flex items-center gap-1.5 hover:text-white/90 hover:bg-white/6 cursor-pointer transition-all"
+          >
+            <span className="w-[5px] h-[5px] rounded-full bg-[#E8C547]" />
+            历史记录
+          </button>
           <span className="h-8 px-2.5 border border-white/12 rounded-[2px] text-[0.65rem] font-mono tracking-[0.03em] text-white/50 flex items-center gap-1.5 hover:text-white/90 hover:bg-white/6 cursor-pointer transition-all">
             <span className="w-[5px] h-[5px] rounded-full bg-[#2B4C7E]" />
             配置完成
           </span>
-        </div>
+        </nav>
       </header>
 
       <main>
@@ -38,6 +47,9 @@ function App() {
         )}
         {view === 'report' && (
           <ReportPage onClose={() => setView('home')} />
+        )}
+        {view === 'history' && (
+          <HistoryPage />
         )}
       </main>
     </div>
