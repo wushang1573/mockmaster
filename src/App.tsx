@@ -1,14 +1,12 @@
 import { HomePage } from './pages/HomePage';
+import { InterviewPage } from './pages/InterviewPage';
+import { useState } from 'react';
 
 function App() {
-  const handleStartInterview = (
-    jobId: string,
-    level: string,
-    experience: string,
-    style: string,
-  ) => {
-    console.log('Starting interview:', { jobId, level, experience, style });
-    // Will be replaced with router navigation
+  const [view, setView] = useState<'home' | 'interview'>('home');
+
+  const handleStartInterview = (_jobId: string, _level: string, _experience: string, _style: string) => {
+    setView('interview');
   };
 
   return (
@@ -29,7 +27,11 @@ function App() {
       </header>
 
       <main>
-        <HomePage onStartInterview={handleStartInterview} />
+        {view === 'home' ? (
+          <HomePage onStartInterview={handleStartInterview} />
+        ) : (
+          <InterviewPage />
+        )}
       </main>
     </div>
   );

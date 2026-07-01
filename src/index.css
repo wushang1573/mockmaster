@@ -37,3 +37,17 @@
     border-width: 0;
   }
 }
+
+/* Waveform animations */
+@keyframes waveform-0 {
+  from { height: 4px; }
+  to { height: 20px; }
+}
+@keyframes waveform-1 {
+  from { height: 8px; }
+  to { height: 16px; }
+}
+@keyframes waveform-2 {
+  from { height: 3px; }
+  to { height: 24px; }
+}
