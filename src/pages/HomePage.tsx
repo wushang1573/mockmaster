@@ -1,0 +1,42 @@
+import { useState, useEffect } from 'react';
+import jobsData from '@/data/jobs.json';
+import type { Job } from '@/types/job';
+import type { StoredApiKey } from '@/types/store';
+import { JobSelector } from '@/components/selection/JobSelector';
+import { ApiKeyInput } from '@/components/selection/ApiKeyInput';
+import { getApiKeys, saveApiKey } from '@/utils/store';
+
+interface HomePageProps {
+  onStartInterview: (jobId: string, level: string, experience: string, style: string) => void;
+}
+
+export function HomePage({ onStartInterview }: HomePageProps) {
+  const jobs = jobsData as Job[];
+  const [hasKeys, setHasKeys] = useState(false);
+
+  useEffect(() => {
+    getApiKeys().then(keys => {
+      setHasKeys(keys.length > 0);
+    });
+  }, []);
+
+  const handleSaveKey = async (storedKey: StoredApiKey) => {
+    await saveApiKey(storedKey);
+    setHasKeys(true);
+  };
+
+  const handleSelectJob = (jobId: string) => {
+    onStartInterview(jobId, 'mid', '1-3', 'gentle');
+  };
+
+  return (
+    <div className="min-h-screen">
+      {!hasKeys && (
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <ApiKeyInput onSave={handleSaveKey} />
+        </div>
+      )}
+      <JobSelector jobs={jobs} onSelectJob={handleSelectJob} />
+    </div>
+  );
+}
