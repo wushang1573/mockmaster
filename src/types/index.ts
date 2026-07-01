@@ -30,6 +30,12 @@ export type {
 } from './speech';
 
 export type {
+  Message,
+  AIProvider,
+  AIAdapter,
+} from './ai';
+
+export type {
   StoredApiKey,
   StoredReport,
 } from './store';
