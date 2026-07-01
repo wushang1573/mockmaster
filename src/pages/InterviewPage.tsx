@@ -9,6 +9,7 @@ import { InputZone } from '@/components/interview/InputZone';
 import { PressureMeter } from '@/components/interview/PressureMeter';
 import { StatusBadge } from '@/components/interview/StatusBadge';
 import { ExchangeHistory } from '@/components/interview/ExchangeHistory';
+import { CoachSidebar } from '@/components/layout/CoachSidebar';
 import type { InterviewConfig } from '@/types/interview';
 
 // Timer display
@@ -46,6 +47,7 @@ export function InterviewPage() {
   const [timerRunning, setTimerRunning] = useState(false);
   const [currentAiText, setCurrentAiText] = useState('');
   const [thinkingDuration] = useState(5000);
+  const [coachOpen, setCoachOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startTimeRef = useRef<number>(0);
 
@@ -146,6 +148,15 @@ export function InterviewPage() {
           </span>
         </div>
         <PressureMeter level={pressureLevel} />
+        <button
+          type="button"
+          onClick={() => setCoachOpen((v) => !v)}
+          className="flex items-center gap-1.5 bg-white/[0.08] hover:bg-white/[0.14] rounded px-3 py-1.5 text-xs font-mono tracking-wide text-[#F7F4EE] transition-colors cursor-pointer"
+          aria-label="教练批注"
+        >
+          <span className="text-sm">✎</span>
+          <span>{coachOpen ? '收起' : '批注'}</span>
+        </button>
       </header>
 
       {/* Main content */}
@@ -253,6 +264,9 @@ export function InterviewPage() {
           )}
         </div>
       </main>
+
+      {/* Coach annotation sidebar */}
+      <CoachSidebar open={coachOpen} onClose={() => setCoachOpen(false)} />
     </div>
   );
 }
