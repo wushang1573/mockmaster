@@ -25,13 +25,13 @@ export function HistoryPage() {
   return (
     <div className="min-h-screen bg-[#F7F4EE] flex flex-col">
       {/* Header */}
-      <header className="h-[52px] bg-[#1A1A2E] text-[#F7F4EE] flex items-center justify-between px-8 flex-shrink-0">
+      <header className="h-[48px] md:h-[52px] bg-[#1A1A2E] text-[#F7F4EE] flex items-center justify-between px-4 md:px-8 flex-shrink-0">
         <div className="flex items-center gap-4">
-          <span className="font-serif font-bold text-[0.85rem] tracking-[0.04em] uppercase">
+          <span className="font-serif font-bold text-[0.7rem] md:text-[0.85rem] tracking-[0.04em] uppercase">
             MOCK<span className="text-[#E8C547]">MASTER</span>
           </span>
         </div>
-        <h1 className="font-serif text-base text-[#F7F4EE]">历史记录</h1>
+        <h1 className="hidden sm:block font-serif text-base text-[#F7F4EE]">历史记录</h1>
       </header>
 
       <main className="flex-1 overflow-y-auto p-4 pb-8">
@@ -43,6 +43,7 @@ export function HistoryPage() {
                 type="button"
                 onClick={() => setSelected(null)}
                 className="text-xs font-mono text-[#2B4C7E] hover:underline cursor-pointer"
+                aria-label="返回历史列表"
               >
                 {'< 返回历史列表'}
               </button>
@@ -55,12 +56,14 @@ export function HistoryPage() {
                   {selected.report.style}
                 </div>
               </div>
-              <section className="flex items-start gap-8">
-                <ScoreRing
-                  score={selected.report.overallScore}
-                  size={120}
-                  strokeWidth={10}
-                />
+              <section className="flex flex-col sm:flex-row items-start sm:items-start gap-6 sm:gap-8">
+                <div className="shrink-0">
+                    <ScoreRing
+                    score={selected.report.overallScore}
+                    size={120}
+                    strokeWidth={10}
+                  />
+                </div>
                 <div className="flex-1 space-y-1">
                   <DimensionBars dimensions={selected.report.dimensions} />
                 </div>

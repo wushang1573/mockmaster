@@ -10,8 +10,10 @@ interface JobCardProps {
 export function JobCard({ job, category, onSelect }: JobCardProps) {
   return (
     <button
+      type="button"
       onClick={() => onSelect(job.id)}
       className="p-3 bg-white border border-[#D4D0C8] rounded-[2px] text-left hover:border-[#2B4C7E] hover:shadow-sm transition-all group"
+      aria-label={job.name + ' 面试'}
     >
       <div className="text-base mb-1">{CATEGORY_ICONS[category]}</div>
       <h3 className="text-sm font-semibold text-[#1A1A2E] group-hover:text-[#2B4C7E]">{job.name}</h3>

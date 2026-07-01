@@ -82,7 +82,7 @@ export function ReportPage({ onClose, report = MOCK_REPORT }: ReportPageProps) {
   return (
     <div className="min-h-screen bg-[#F7F4EE] flex flex-col">
       {/* Header */}
-      <header className="h-[52px] bg-[#1A1A2E] text-[#F7F4EE] flex items-center justify-between px-8 flex-shrink-0">
+      <header className="h-[48px] md:h-[52px] bg-[#1A1A2E] text-[#F7F4EE] flex items-center justify-between px-4 md:px-8 flex-shrink-0">
         <div className="flex items-center gap-4">
           <span className="font-serif font-bold text-[0.85rem] tracking-[0.04em] uppercase">
             MOCK<span className="text-[#E8C547]">MASTER</span>
@@ -117,8 +117,10 @@ export function ReportPage({ onClose, report = MOCK_REPORT }: ReportPageProps) {
           </div>
 
           {/* Score overview row */}
-          <section className="flex items-start gap-8">
-            <ScoreRing score={report.overallScore} size={120} strokeWidth={10} />
+          <section className="flex flex-col sm:flex-row items-start sm:items-start gap-6 sm:gap-8">
+            <div className="shrink-0">
+              <ScoreRing score={report.overallScore} size={120} strokeWidth={10} />
+            </div>
             <div className="flex-1 space-y-1">
               <DimensionBars dimensions={report.dimensions} />
             </div>

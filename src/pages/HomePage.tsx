@@ -32,7 +32,7 @@ export function HomePage({ onStartInterview }: HomePageProps) {
   return (
     <div className="min-h-screen">
       {!hasKeys && (
-        <div className="max-w-4xl mx-auto px-4 pt-6">
+        <div className="max-w-4xl mx-auto px-4 md:pt-6 pt-3">
           <ApiKeyInput onSave={handleSaveKey} />
         </div>
       )}

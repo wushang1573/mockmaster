@@ -144,7 +144,7 @@ export function InterviewPage({ onReport }: InterviewPageProps) {
   return (
     <div className="min-h-screen bg-[#F7F4EE] flex flex-col">
       {/* Top bar */}
-      <header className="h-[48px] bg-[#1A1A2E] text-[#F7F4EE] flex items-center justify-between px-4 flex-shrink-0">
+      <header className="h-[48px] bg-[#1A1A2E] text-[#F7F4EE] flex items-center justify-between px-2 md:px-4 flex-shrink-0">
         <div className="flex items-center gap-4">
           <StatusBadge phase={phase} />
           <span className="text-xs font-mono text-[#F7F4EE]/50">
@@ -164,7 +164,7 @@ export function InterviewPage({ onReport }: InterviewPageProps) {
       </header>
 
       {/* Main content */}
-      <main className="flex-1 overflow-y-auto p-4 pb-8">
+      <main className="flex-1 overflow-y-auto px-2 md:p-4 pb-8">
         <div className="max-w-2xl mx-auto space-y-4">
           {/* Error banner */}
           {error && (
@@ -183,8 +183,10 @@ export function InterviewPage({ onReport }: InterviewPageProps) {
                 模拟真实面试场景，AI 面试官根据你的回答动态调整追问策略。
               </p>
               <button
+                type="button"
                 onClick={handleStart}
                 className="bg-[#2B4C7E] text-white px-8 py-3 text-sm font-mono tracking-wider hover:bg-[#1A1A2E] transition-colors cursor-pointer"
+                aria-label="开始面试"
               >
                 开始面试
               </button>
@@ -203,15 +205,19 @@ export function InterviewPage({ onReport }: InterviewPageProps) {
               <div className="flex gap-3">
                 {onReport && (
                   <button
+                    type="button"
                     onClick={onReport}
                     className="bg-[#2B4C7E] text-white px-6 py-2 text-sm font-mono tracking-wider hover:bg-[#1A1A2E] transition-colors cursor-pointer rounded"
+                    aria-label="查看报告"
                   >
                     查看报告
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={handleReset}
                   className="border border-[#2B4C7E] text-[#2B4C7E] px-6 py-2 text-sm font-mono tracking-wider hover:bg-[#2B4C7E]/5 transition-colors cursor-pointer"
+                  aria-label="重新开始面试"
                 >
                   重新开始
                 </button>
@@ -266,8 +272,10 @@ export function InterviewPage({ onReport }: InterviewPageProps) {
               {/* End interview button */}
               <div className="flex justify-end pt-2">
                 <button
+                  type="button"
                   onClick={handleEnd}
                   className="text-xs font-mono text-[#B83B3B]/60 hover:text-[#B83B3B] transition-colors cursor-pointer"
+                  aria-label="结束面试"
                 >
                   结束面试
                 </button>

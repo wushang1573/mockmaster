@@ -30,6 +30,8 @@ export function ApiKeyInput({ onSave }: ApiKeyInputProps) {
               ? 'bg-[#1A1A2E] text-[#F7F4EE] border-[#1A1A2E]'
               : 'border-[#D4D0C8] text-[#636E72]'
           }`}
+          aria-label="选择 OpenAI"
+          aria-pressed={provider === 'openai'}
         >
           OpenAI
         </button>
@@ -41,6 +43,8 @@ export function ApiKeyInput({ onSave }: ApiKeyInputProps) {
               ? 'bg-[#1A1A2E] text-[#F7F4EE] border-[#1A1A2E]'
               : 'border-[#D4D0C8] text-[#636E72]'
           }`}
+          aria-label="选择 Anthropic"
+          aria-pressed={provider === 'anthropic'}
         >
           Anthropic
         </button>
@@ -51,6 +55,7 @@ export function ApiKeyInput({ onSave }: ApiKeyInputProps) {
         onChange={(e) => setKey(e.target.value)}
         placeholder={`sk-${provider === 'openai' ? '...' : '...'}`}
         className="w-full px-3 py-2 text-xs bg-[#F7F4EE] border border-[#D4D0C8] rounded-[2px] text-[#1A1A2E] placeholder:text-[#B2BEC3] focus:outline-none focus:border-[#2B4C7E]"
+        aria-label="API Key 输入框"
       />
       <button
         type="submit"

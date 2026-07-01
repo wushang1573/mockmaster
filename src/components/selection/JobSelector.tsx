@@ -49,7 +49,7 @@ export function JobSelector({ jobs, onSelectJob }: JobSelectorProps) {
           没有找到匹配的岗位，试试其他关键词？
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
           {filteredJobs.map(job => (
             <JobCard
               key={job.id}

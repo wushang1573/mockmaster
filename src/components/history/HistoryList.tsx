@@ -47,6 +47,7 @@ export function HistoryList({ item, onView, onDelete }: HistoryItemProps) {
             type="button"
             onClick={() => onView(item)}
             className="px-3 py-1.5 text-xs font-mono tracking-wider text-[#2B4C7E] border border-[#2B4C7E]/40 rounded hover:bg-[#2B4C7E]/5 transition-colors cursor-pointer"
+            aria-label={"查看" + report.jobName + "报告"}
           >
             查看
           </button>
@@ -54,6 +55,7 @@ export function HistoryList({ item, onView, onDelete }: HistoryItemProps) {
             type="button"
             onClick={() => onDelete(item.id)}
             className="px-3 py-1.5 text-xs font-mono tracking-wider text-[#B83B3B]/60 border border-[#B83B3B]/20 rounded opacity-0 group-hover:opacity-100 hover:bg-[#B83B3B]/5 transition-all cursor-pointer"
+            aria-label={"删除" + report.jobName + "报告"}
           >
             删除
           </button>

@@ -5,7 +5,7 @@ interface SearchBarProps {
   onChange: (value: string) => void;
 }
 
-export function SearchBar({ value, onChange }: SearchBarProps) {
+export function SearchBar({ value, onChange, ...rest }: SearchBarProps & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange'>) {
   const [focused, setFocused] = useState(false);
 
   return (
@@ -22,7 +22,8 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
             ? 'border-[#2B4C7E] ring-1 ring-[#2B4C7E]'
             : 'border-[#D4D0C8]'
         }`}
-        aria-label="搜索岗位"
+        aria-label="搜索面试岗位"
+        {...rest}
       />
     </div>
   );

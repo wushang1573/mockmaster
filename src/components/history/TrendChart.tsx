@@ -110,7 +110,7 @@ export function TrendChart({ reports }: TrendChartProps) {
       <h3 className="text-sm font-mono text-[#2B4C7E] tracking-wider mb-4">
         {'──'} 能力趋势 {'──'}
       </h3>
-      <div className="h-[220px]">
+      <div className="h-[180px] sm:h-[220px]">
         <Line data={chartData} options={options} />
       </div>
     </div>

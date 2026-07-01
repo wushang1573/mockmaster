@@ -18,6 +18,8 @@ const TAG_CONFIG = {
 
 type TagKey = keyof typeof TAG_CONFIG;
 
+import { useEffect, useRef } from 'react';
+
 interface AnnotationNote {
   id: string;
   tag: TagKey;
@@ -53,6 +55,48 @@ export function CoachSidebar({
   onClose,
   notes = SAMPLE_NOTES,
 }: CoachSidebarProps) {
+  const asideRef = useRef<HTMLElement>(null);
+
+  // Escape key closes the sidebar
+  useEffect(() => {
+    if (!open) return;
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [open, onClose]);
+
+  // Focus trap within sidebar when open
+  useEffect(() => {
+    if (!open) return;
+    const el = asideRef.current;
+    if (!el) return;
+    const focusable = el.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    );
+    const first = focusable[0] as HTMLElement;
+    const last = focusable[focusable.length - 1] as HTMLElement;
+    if (first) first.focus();
+
+    const handleTab = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    el.addEventListener('keydown', handleTab);
+    return () => el.removeEventListener('keydown', handleTab);
+  }, [open]);
+
   return (
     <>
       {/* Backdrop */}
@@ -61,13 +105,17 @@ export function CoachSidebar({
           open ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
         onClick={onClose}
+        aria-hidden="true"
       />
 
       {/* Sidebar panel */}
       <aside
-        className={`fixed top-0 right-0 z-50 h-full w-[300px] bg-white shadow-xl transition-all duration-300 ease-in-out flex flex-col ${
+        ref={asideRef}
+        className={`fixed top-0 right-0 z-50 h-full w-[300px] md:w-[320px] lg:w-[380px] bg-white shadow-xl transition-all duration-300 ease-in-out flex flex-col ${
           open ? 'translate-x-0' : 'translate-x-full'
         }`}
+        aria-label="教练批注面板"
+        role="dialog"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 h-[48px] border-b border-[#1A1A2E]/10 flex-shrink-0">

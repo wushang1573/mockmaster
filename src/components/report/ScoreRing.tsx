@@ -30,7 +30,7 @@ export function ScoreRing({ score, size = 120, strokeWidth = 10 }: ScoreRingProp
   }, [clamped]);
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col items-center gap-2 shrink-0">
       <svg
         width={size}
         height={size}
