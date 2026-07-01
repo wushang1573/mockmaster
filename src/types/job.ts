@@ -15,9 +15,11 @@ export type JobCategory =
   | 'healthcare'
   | 'other';
 
+export type SystemPromptFn = (name: string, level: string, exp: string) => string;
+
 export interface InterviewerTemplate {
   styleName: string;
-  systemPrompt: string;
+  systemPrompt: SystemPromptFn;
   followUpDepth: number;
   pace: number;
   feedbackStyle: string;
