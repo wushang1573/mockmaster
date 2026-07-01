@@ -20,7 +20,11 @@ function formatDuration(ms: number): string {
   return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
 }
 
-export function InterviewPage() {
+interface InterviewPageProps {
+  onReport?: () => void;
+}
+
+export function InterviewPage({ onReport }: InterviewPageProps) {
   const {
     phase,
     questions,
@@ -197,6 +201,14 @@ export function InterviewPage() {
                 共进行了 {questions.length / 2} 轮问答
               </p>
               <div className="flex gap-3">
+                {onReport && (
+                  <button
+                    onClick={onReport}
+                    className="bg-[#2B4C7E] text-white px-6 py-2 text-sm font-mono tracking-wider hover:bg-[#1A1A2E] transition-colors cursor-pointer rounded"
+                  >
+                    查看报告
+                  </button>
+                )}
                 <button
                   onClick={handleReset}
                   className="border border-[#2B4C7E] text-[#2B4C7E] px-6 py-2 text-sm font-mono tracking-wider hover:bg-[#2B4C7E]/5 transition-colors cursor-pointer"

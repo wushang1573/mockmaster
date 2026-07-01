@@ -1,9 +1,12 @@
 import { HomePage } from './pages/HomePage';
 import { InterviewPage } from './pages/InterviewPage';
+import { ReportPage } from './pages/ReportPage';
 import { useState } from 'react';
 
+type View = 'home' | 'interview' | 'report';
+
 function App() {
-  const [view, setView] = useState<'home' | 'interview'>('home');
+  const [view, setView] = useState<View>('home');
 
   const handleStartInterview = (_jobId: string, _level: string, _experience: string, _style: string) => {
     setView('interview');
@@ -27,10 +30,14 @@ function App() {
       </header>
 
       <main>
-        {view === 'home' ? (
+        {view === 'home' && (
           <HomePage onStartInterview={handleStartInterview} />
-        ) : (
-          <InterviewPage />
+        )}
+        {view === 'interview' && (
+          <InterviewPage onReport={() => setView('report')} />
+        )}
+        {view === 'report' && (
+          <ReportPage onClose={() => setView('home')} />
         )}
       </main>
     </div>
