@@ -3,14 +3,49 @@ import { askAnthropic } from './anthropicAdapter';
 import { askOllama } from './ollamaAdapter';
 import type { Message } from '@/types/ai';
 
+// ─── Mock responses for development/demo ──────────────────────────
+
+const MOCK_RESPONSES: Record<'intro' | 'followUp' | 'deep' | 'wrapUp', string> = {
+  intro: JSON.stringify({
+    question: '请先做一个简单的自我介绍，包括你的技术背景和项目经验。',
+    pressure: 1,
+    thinkingTime: 1000,
+    signal: 'continue' as const,
+  }),
+  followUp: JSON.stringify({
+    question: '你刚才提到了 React 项目，能具体说说你在项目中遇到的最大技术挑战是什么吗？你是怎么解决的？',
+    pressure: 2,
+    thinkingTime: 3000,
+    signal: 'continue' as const,
+  }),
+  deep: JSON.stringify({
+    question: '好的，那我们深入聊聊。假设你的应用现在有 10 万日活用户，页面加载时间超过 3 秒，你会从哪些方面去分析和优化？',
+    pressure: 3,
+    thinkingTime: 3000,
+    signal: 'continue' as const,
+  }),
+  wrapUp: JSON.stringify({
+    question: '最后一个问题，你未来 3 年的职业规划是什么？',
+    pressure: 1,
+    thinkingTime: 1000,
+    signal: 'end_interview' as const,
+  }),
+};
+
+let mockIndex = 0;
+
+function getMockResponse(_messages: Message[]): string {
+  mockIndex++;
+  if (mockIndex <= 1) return MOCK_RESPONSES.intro;
+  if (mockIndex === 2) return MOCK_RESPONSES.followUp;
+  if (mockIndex === 3) return MOCK_RESPONSES.deep;
+  return MOCK_RESPONSES.wrapUp;
+}
+
 /**
  * Unified AI manager that tries providers in order with automatic fallback.
  *
- * Priority: OpenAI -> Anthropic -> Ollama (local)
- *
- * Usage:
- *   const manager = new AIManager({ openaiKey: 'sk-...' });
- *   const reply = await manager.ask([{ role: 'user', content: 'Hello' }]);
+ * Priority: OpenAI -> Anthropic -> Ollama (local) -> Mock (demo mode)
  */
 export class AIManager {
   private readonly openaiKey: string | undefined;
@@ -27,12 +62,6 @@ export class AIManager {
     this.ollamaBaseUrl = options?.ollamaBaseUrl;
   }
 
-  /**
-   * Ask the AI for a response, trying all configured providers with fallback.
-   * @param messages - Chat messages
-   * @returns The AI's reply text
-   * @throws Error if all providers fail
-   */
   async ask(messages: Message[]): Promise<string> {
     const errors: string[] = [];
 
@@ -64,25 +93,15 @@ export class AIManager {
       errors.push(`Ollama: ${msg}`);
     }
 
-    throw new Error(
-      `All AI providers failed:\n${errors.join('\n')}`
-    );
+    // Demo mode: return mock responses when all providers fail
+    console.warn('[MockMaster] All AI providers unavailable, using demo mode.');
+    return getMockResponse(messages);
   }
 
-  /**
-   * Ask with streaming support, delivering chunks via callback.
-   * @param messages - Chat messages
-   * @param onChunk - Callback for each streaming chunk
-   * @returns The full assembled response text
-   * @throws Error if all providers fail
-   */
   async askWithStream(
     messages: Message[],
     onChunk: (chunk: string) => void
   ): Promise<string> {
-    // Streaming is only available for providers that support it natively.
-    // For now, fall back to non-streaming and deliver the full response.
-    // This can be extended later with actual streaming implementations.
     const reply = await this.ask(messages);
     onChunk(reply);
     return reply;

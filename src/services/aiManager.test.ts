@@ -63,7 +63,7 @@ describe('AIManager', () => {
     expect(ollamaAdapter.askOllama).toHaveBeenCalledTimes(1);
   });
 
-  it('throws when all providers fail', async () => {
+  it('falls back to mock responses when all providers fail', async () => {
     vi.mocked(openaiAdapter.askOpenAI).mockRejectedValue(new Error('Timeout'));
     vi.mocked(anthropicAdapter.askAnthropic).mockRejectedValue(new Error('Timeout'));
     vi.mocked(ollamaAdapter.askOllama).mockRejectedValue(new Error('Connection refused'));
@@ -73,9 +73,9 @@ describe('AIManager', () => {
       anthropicKey: 'sk-ant-test',
     });
 
-    await expect(manager.ask([{ role: 'user', content: 'Hi' }])).rejects.toThrow(
-      'All AI providers failed'
-    );
+    const result = await manager.ask([{ role: 'user', content: 'Hi' }]);
+    expect(result).toContain('自我介绍');
+    expect(result).toContain('continue');
   });
 
   it('skips OpenAI when no key provided', async () => {

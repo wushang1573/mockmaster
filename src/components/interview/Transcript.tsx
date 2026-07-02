@@ -9,7 +9,6 @@ export function Transcript({ text, isSpeaking }: TranscriptProps) {
   const [displayed, setDisplayed] = useState('');
   const [cursorVisible, setCursorVisible] = useState(true);
 
-  // Typewriter effect: ~35ms per character
   useEffect(() => {
     if (!isSpeaking || !text) {
       setDisplayed(text);
@@ -31,11 +30,10 @@ export function Transcript({ text, isSpeaking }: TranscriptProps) {
     return () => clearInterval(interval);
   }, [text, isSpeaking]);
 
-  // Blink cursor while typing
   useEffect(() => {
     if (!cursorVisible) return;
     const blinkInterval = setInterval(() => {
-      setCursorVisible((prev) => !prev);
+      setCursorVisible(prev => !prev);
     }, 500);
     return () => clearInterval(blinkInterval);
   }, [cursorVisible]);
@@ -45,11 +43,11 @@ export function Transcript({ text, isSpeaking }: TranscriptProps) {
   }
 
   return (
-    <div className="relative pl-4 border-l-2 border-[#2B4C7E]">
-      <p className="font-serif text-[0.95rem] leading-relaxed text-[#1A1A2E]">
+    <div className="relative pl-4 border-l-2 border-indigo-300">
+      <p className="font-serif text-sm leading-relaxed text-slate-800">
         {displayed}
         {isSpeaking && cursorVisible && (
-          <span className="inline-block w-[2px] h-[1.1em] bg-[#2B4C7E] align-middle ml-[1px]" />
+          <span className="inline-block w-[2px] h-[1.1em] bg-indigo-500 align-middle ml-[1px]" />
         )}
       </p>
     </div>

@@ -1,30 +1,31 @@
 import { useState, useEffect, useCallback } from 'react';
 
 interface ThinkingBreakProps {
-  isActive: boolean;
+  isActive?: boolean;
   durationMs?: number;
+  thinkingDurationMs?: number;
 }
 
-export function ThinkingBreak({ isActive, durationMs = 5000 }: ThinkingBreakProps) {
+export function ThinkingBreak({ isActive, durationMs, thinkingDurationMs = 5000 }: ThinkingBreakProps) {
+  const effectiveDuration = durationMs ?? thinkingDurationMs ?? 5000;
+  const effectiveActive = isActive ?? true;
+
   const [remaining, setRemaining] = useState(0);
-  const [progress, setProgress] = useState(100);
 
   const startCountdown = useCallback(() => {
-    setRemaining(durationMs);
-    setProgress(100);
-  }, [durationMs]);
+    setRemaining(effectiveDuration);
+  }, [effectiveDuration]);
 
   useEffect(() => {
-    if (!isActive) {
+    if (!effectiveActive) {
       setRemaining(0);
-      setProgress(100);
       return;
     }
     startCountdown();
-  }, [isActive, startCountdown]);
+  }, [effectiveActive, startCountdown]);
 
   useEffect(() => {
-    if (!isActive || remaining <= 0) return;
+    if (!effectiveActive || remaining <= 0) return;
 
     const interval = setInterval(() => {
       setRemaining((prev) => {
@@ -38,39 +39,18 @@ export function ThinkingBreak({ isActive, durationMs = 5000 }: ThinkingBreakProp
     }, 100);
 
     return () => clearInterval(interval);
-  }, [isActive, remaining]);
+  }, [effectiveActive, remaining]);
 
-  useEffect(() => {
-    setProgress(remaining > 0 ? (remaining / durationMs) * 100 : 0);
-  }, [remaining, durationMs]);
-
-  if (!isActive) return null;
+  if (!effectiveActive) return null;
 
   const seconds = (remaining / 1000).toFixed(1);
 
   return (
-    <div className="rounded-none border border-[#6C5CE7]/30 bg-[#6C5CE7]/5 p-4">
-      <div className="flex items-start gap-3">
-        <span className="text-xl mt-[-2px]">💭</span>
-        <div className="flex-1 min-w-0">
-          <p className="font-serif text-sm text-[#6C5CE7] mb-1">
-            给自己一点思考时间
-          </p>
-          <p className="text-xs text-[#6C5CE7]/70 font-mono mb-2">
-            面试官正在整理下一个问题...
-          </p>
-          <div className="flex items-center gap-3">
-            <div className="flex-1 h-1.5 bg-[#6C5CE7]/15 overflow-hidden">
-              <div
-                className="h-full bg-[#6C5CE7] transition-[width] duration-100"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <span className="text-xs font-mono text-[#6C5CE7] w-10 text-right">
-              {seconds}s
-            </span>
-          </div>
-        </div>
+    <div className="flex items-center justify-center py-2">
+      <div className="flex items-center gap-2 px-4 py-2 bg-violet-50 border border-violet-200/60 rounded-full text-xs text-violet-600">
+        <span>💭</span>
+        <span>思考中...</span>
+        <span className="font-mono">{seconds}s</span>
       </div>
     </div>
   );

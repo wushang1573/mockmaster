@@ -73,112 +73,146 @@ function formatDuration(ms: number): string {
   return `${m}分钟`;
 }
 
+function formatDate(ts: number): string {
+  const d = new Date(ts);
+  return d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
 interface ReportPageProps {
   onClose: () => void;
   report?: InterviewReport;
 }
 
 export function ReportPage({ onClose, report = MOCK_REPORT }: ReportPageProps) {
+  const scoreLabel = report.overallScore >= 90 ? '卓越'
+    : report.overallScore >= 80 ? '优秀'
+    : report.overallScore >= 70 ? '良好'
+    : report.overallScore >= 60 ? '中等'
+    : '待提升';
+
   return (
-    <div className="min-h-screen bg-[#F7F4EE] flex flex-col">
-      {/* Header */}
-      <header className="h-[48px] md:h-[52px] bg-[#1A1A2E] text-[#F7F4EE] flex items-center justify-between px-4 md:px-8 flex-shrink-0">
-        <div className="flex items-center gap-4">
-          <span className="font-serif font-bold text-[0.85rem] tracking-[0.04em] uppercase">
-            MOCK<span className="text-[#E8C547]">MASTER</span>
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex items-center gap-1.5 bg-white/[0.08] hover:bg-white/[0.14] rounded px-3 py-1.5 text-xs font-mono tracking-wide text-[#F7F4EE] transition-colors cursor-pointer"
-        >
-          关闭
-        </button>
-      </header>
+    <div className="flex-1 overflow-y-auto">
+      <div className="max-w-2xl mx-auto px-4 py-8 md:py-12">
 
-      {/* Report content */}
-      <main className="flex-1 overflow-y-auto p-4 pb-8">
-        <div className="max-w-2xl mx-auto space-y-8">
-          {/* Title */}
-          <div className="text-center pt-4">
-            <h1 className="font-serif text-xl text-[#1A1A2E]">
-              面试报告
-            </h1>
-            <div className="mt-2 flex items-center justify-center gap-3 text-xs font-mono text-[#1A1A2E]/50">
-              <span>{report.jobName}</span>
-              <span>·</span>
-              <span>{report.level}</span>
-              <span>·</span>
-              <span>{report.style}</span>
-              <span>·</span>
-              <span>{formatDuration(report.duration)}</span>
-            </div>
+        {/* Header */}
+        <div className="text-center mb-8 animate-fade-in">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-indigo-50 rounded-full text-xs font-medium text-indigo-600 mb-4">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              <path d="M2 8l4 4 8-8" />
+            </svg>
+            面试完成
           </div>
+          <h1 className="text-2xl font-bold text-slate-900 mb-1">面试报告</h1>
+          <div className="flex items-center justify-center gap-3 text-xs text-slate-500 mt-2">
+            <span className="font-medium text-slate-700">{report.jobName}</span>
+            <span>·</span>
+            <span>{report.level}</span>
+            <span>·</span>
+            <span>{report.style}</span>
+            <span>·</span>
+            <span>{formatDuration(report.duration)}</span>
+          </div>
+          <div className="text-xs text-slate-400 mt-1">{formatDate(report.createdAt)}</div>
+        </div>
 
-          {/* Score overview row */}
-          <section className="flex flex-col sm:flex-row items-start sm:items-start gap-6 sm:gap-8">
+        {/* Score Overview */}
+        <section className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 mb-6 animate-slide-up">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+            {/* Score Ring */}
             <div className="shrink-0">
               <ScoreRing score={report.overallScore} size={120} strokeWidth={10} />
             </div>
-            <div className="flex-1 space-y-1">
+
+            {/* Dimensions */}
+            <div className="flex-1 w-full">
+              <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">维度评分</h3>
               <DimensionBars dimensions={report.dimensions} />
             </div>
-          </section>
+          </div>
+        </section>
 
-          {/* Strengths & Improvements */}
-          <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Strengths */}
-            <div className="border border-[#2D6A4F]/20 bg-white/50 rounded-lg p-4">
-              <h3 className="text-sm font-mono text-[#2D6A4F] tracking-wider mb-3">
-                {'✦'} 亮点
-              </h3>
-              <ul className="space-y-2">
-                {report.strengths.map((s, idx) => (
-                  <li key={idx} className="text-sm text-[#1A1A2E]/70 leading-relaxed">
-                    <span className="text-[#2D6A4F] mr-1.5">{'•'}</span>
-                    {s}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {/* Improvements */}
-            <div className="border border-[#E08C3A]/20 bg-white/50 rounded-lg p-4">
-              <h3 className="text-sm font-mono text-[#E08C3A] tracking-wider mb-3">
-                {'✦'} 改进建议
-              </h3>
-              <ul className="space-y-2">
-                {report.improvements.map((s, idx) => (
-                  <li key={idx} className="text-sm text-[#1A1A2E]/70 leading-relaxed">
-                    <span className="text-[#E08C3A] mr-1.5">{'•'}</span>
-                    {s}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-
-          {/* Question review section */}
-          <section>
-            <h3 className="text-sm font-mono text-[#2B4C7E] tracking-wider mb-4">
-              {'──'} 逐题回顾 {'──'}
+        {/* Strengths & Improvements */}
+        <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 animate-slide-up animate-slide-up-delay">
+          {/* Strengths */}
+          <div className="bg-white rounded-2xl border border-emerald-200/60 shadow-sm p-5">
+            <h3 className="text-sm font-bold text-emerald-700 flex items-center gap-2 mb-4">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                <path d="M8 1l2 4h4l-3 3 1 4-4-2-4 2 1-4-3-3h4z" />
+              </svg>
+              亮点
             </h3>
-            <QuestionReview questions={report.questionReviews} />
-          </section>
+            <ul className="space-y-2.5">
+              {report.strengths.map((s, idx) => (
+                <li key={idx} className="text-sm text-slate-700 leading-relaxed flex items-start gap-2">
+                  <span className="text-emerald-500 mt-0.5 flex-shrink-0">●</span>
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
 
-          {/* Action buttons */}
-          <section className="flex flex-wrap items-center gap-3 pt-4 pb-8">
-            <button
-              type="button"
-              onClick={onClose}
-              className="border border-[#2B4C7E] text-[#2B4C7E] px-6 py-3 text-sm font-mono tracking-wider hover:bg-[#2B4C7E]/5 transition-colors cursor-pointer rounded"
-            >
-              返回列表
-            </button>
-            <ShareButton report={report} />
-          </section>
-        </div>
-      </main>
+          {/* Improvements */}
+          <div className="bg-white rounded-2xl border border-amber-200/60 shadow-sm p-5">
+            <h3 className="text-sm font-bold text-amber-700 flex items-center gap-2 mb-4">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                <circle cx="8" cy="8" r="6" />
+                <path d="M8 5v3.5M8 10.5v.5" />
+              </svg>
+              改进建议
+            </h3>
+            <ul className="space-y-2.5">
+              {report.improvements.map((s, idx) => (
+                <li key={idx} className="text-sm text-slate-700 leading-relaxed flex items-start gap-2">
+                  <span className="text-amber-500 mt-0.5 flex-shrink-0">●</span>
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Question Review */}
+        <section className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 mb-6 animate-slide-up">
+          <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              <rect x="2" y="1" width="12" height="14" rx="2" />
+              <path d="M5 5h6M5 8h6M5 11h3" />
+            </svg>
+            逐题回顾
+            <span className="text-xs font-normal text-slate-400">· {report.questionReviews.length} 题</span>
+          </h3>
+          <QuestionReview questions={report.questionReviews} />
+        </section>
+
+        {/* Summary card */}
+        <section className="bg-gradient-to-br from-indigo-50 to-violet-50 rounded-2xl border border-indigo-100 p-5 mb-6 animate-slide-up">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center text-lg">
+              📊
+            </div>
+            <div>
+              <div className="text-sm font-bold text-indigo-900">综合评级</div>
+              <div className="text-xs text-indigo-600">{scoreLabel}</div>
+            </div>
+            <div className="ml-auto text-right">
+              <div className="text-2xl font-bold text-indigo-700">{report.overallScore}</div>
+              <div className="text-[0.6rem] text-indigo-500 uppercase tracking-wider">/ 100</div>
+            </div>
+          </div>
+        </section>
+
+        {/* Action buttons */}
+        <section className="flex flex-wrap items-center gap-3 pb-8 animate-fade-in">
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex-1 sm:flex-none px-6 py-3 bg-white border border-slate-200 text-sm font-medium rounded-xl text-slate-700 hover:bg-slate-50 transition-all cursor-pointer shadow-sm active:scale-[0.98]"
+          >
+            返回首页
+          </button>
+          <ShareButton report={report} />
+        </section>
+      </div>
     </div>
   );
 }

@@ -222,7 +222,7 @@ export function useAIInterview() {
         elapsed > MAX_DURATION_MS
       ) {
         // Ask AI to end the interview
-        const messages = buildMessages(systemPrompt, questions,
+        const messages = buildMessages(systemPrompt, [...questions, answer],
           '面试已达到最大问题数量或时间限制，请生成总结评价并结束面试。');
         askAI(messages, onChunk)
           .then(() => {

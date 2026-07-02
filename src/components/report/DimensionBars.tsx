@@ -4,11 +4,11 @@ interface DimensionBarsProps {
   dimensions: DimensionScore[];
 }
 
-function dimColor(value: number) {
-  if (value >= 85) return '#2D6A4F';
-  if (value >= 70) return '#E8C547';
-  if (value >= 55) return '#E08C3A';
-  return '#B83B3B';
+function dimConfig(value: number) {
+  if (value >= 85) return { bg: '#059669', light: 'bg-emerald-50' };
+  if (value >= 70) return { bg: '#4F46E5', light: 'bg-indigo-50' };
+  if (value >= 55) return { bg: '#D97706', light: 'bg-amber-50' };
+  return { bg: '#DC2626', light: 'bg-red-50' };
 }
 
 export function DimensionBars({ dimensions }: DimensionBarsProps) {
@@ -16,25 +16,17 @@ export function DimensionBars({ dimensions }: DimensionBarsProps) {
     <div className="space-y-3">
       {dimensions.map((dim) => {
         const pct = Math.max(0, Math.min(100, dim.value));
-        const color = dimColor(pct);
+        const { bg, light } = dimConfig(pct);
         return (
           <div key={dim.name}>
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-mono text-[#1A1A2E]/60 tracking-wide">
-                {dim.name}
-              </span>
-              <span className="text-xs font-mono font-bold text-[#1A1A2E]" style={{ color }}>
-                {pct}
-              </span>
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-xs font-medium text-slate-600">{dim.name}</span>
+              <span className="text-xs font-bold text-slate-900">{pct}</span>
             </div>
-            <div className="w-full h-3 bg-[#1A1A2E]/8 rounded-sm overflow-hidden">
+            <div className={`w-full h-2 ${light} rounded-full overflow-hidden`}>
               <div
-                className="h-full rounded-sm transition-all duration-700 ease-out"
-                style={{
-                  width: `${pct}%`,
-                  backgroundColor: color,
-                  opacity: 0.85,
-                }}
+                className="h-full rounded-full transition-all duration-1000 ease-out"
+                style={{ width: `${pct}%`, backgroundColor: bg }}
               />
             </div>
           </div>

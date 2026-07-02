@@ -42,10 +42,10 @@ export function TrendChart({ reports }: TrendChartProps) {
         {
           label: '总分',
           data: scores,
-          borderColor: '#2B4C7E',
-          backgroundColor: 'rgba(43, 76, 126, 0.08)',
+          borderColor: '#4F46E5',
+          backgroundColor: 'rgba(79, 70, 229, 0.08)',
           borderWidth: 2,
-          pointBackgroundColor: '#2B4C7E',
+          pointBackgroundColor: '#4F46E5',
           pointBorderColor: '#fff',
           pointBorderWidth: 2,
           pointRadius: 4,
@@ -64,13 +64,13 @@ export function TrendChart({ reports }: TrendChartProps) {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: '#1A1A2E',
-          titleColor: '#F7F4EE',
-          bodyColor: '#F7F4EE',
-          titleFont: { family: 'monospace', size: 11 },
-          bodyFont: { family: 'monospace', size: 11 },
-          padding: 10,
-          cornerRadius: 4,
+          backgroundColor: '#0F172A',
+          titleColor: '#F8FAFC',
+          bodyColor: '#F8FAFC',
+          titleFont: { size: 12, weight: 'bold' as const },
+          bodyFont: { size: 12 },
+          padding: 12,
+          cornerRadius: 10,
           callbacks: {
             title: (items: Array<{ label: string }>) => `日期: ${items[0]?.label}`,
             label: (tooltipItem: { raw: unknown }) => `总分: ${(tooltipItem.raw as number)}`,
@@ -79,21 +79,20 @@ export function TrendChart({ reports }: TrendChartProps) {
       },
       scales: {
         x: {
-          grid: { color: 'rgba(26,26,46,0.06)' },
+          grid: { display: false },
           ticks: {
-            font: { family: 'monospace', size: 10 },
-            color: '#1A1A2E',
+            font: { size: 10 },
+            color: '#94A3B8',
           },
         },
         y: {
           min: 0,
           max: 100,
-          grid: { color: 'rgba(26,26,46,0.06)' },
+          grid: { color: 'rgba(148,163,184,0.1)' },
           ticks: {
             stepSize: 20,
-            font: { family: 'monospace', size: 10 },
-            color: '#1A1A2E',
-            callback: (v: unknown) => String(v),
+            font: { size: 10 },
+            color: '#94A3B8',
           },
         },
       },
@@ -106,10 +105,8 @@ export function TrendChart({ reports }: TrendChartProps) {
   }
 
   return (
-    <div className="bg-white border border-[#1A1A2E]/12 rounded-lg p-4">
-      <h3 className="text-sm font-mono text-[#2B4C7E] tracking-wider mb-4">
-        {'──'} 能力趋势 {'──'}
-      </h3>
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-sm">
+      <h3 className="text-sm font-bold text-slate-900 mb-4">能力趋势</h3>
       <div className="h-[180px] sm:h-[220px]">
         <Line data={chartData} options={options} />
       </div>
