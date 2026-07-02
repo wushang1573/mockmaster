@@ -4,6 +4,7 @@ import { ReportPage } from './pages/ReportPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { useState } from 'react';
 import type { InterviewerStyle } from '@/types/job';
+import type { InterviewReport } from '@/types/report';
 
 type View = 'home' | 'interview' | 'report' | 'history';
 
@@ -15,6 +16,7 @@ function App() {
     experience: string;
     style: InterviewerStyle;
   } | null>(null);
+  const [lastReport, setLastReport] = useState<InterviewReport | null>(null);
 
   const handleStartInterview = (
     jobId: string,
@@ -29,6 +31,12 @@ function App() {
   const handleBackToHome = () => {
     setView('home');
     setSelectedJobConfig(null);
+    setLastReport(null);
+  };
+
+  const handleReportGenerated = (report: InterviewReport) => {
+    setLastReport(report);
+    setView('report');
   };
 
   return (
@@ -92,10 +100,14 @@ function App() {
           <InterviewPage
             config={selectedJobConfig}
             onBack={handleBackToHome}
+            onReport={handleReportGenerated}
           />
         )}
-        {view === 'report' && (
-          <ReportPage onClose={handleBackToHome} />
+        {view === 'report' && lastReport && (
+          <ReportPage
+            onClose={handleBackToHome}
+            report={lastReport}
+          />
         )}
         {view === 'history' && (
           <HistoryPage />
