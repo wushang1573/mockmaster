@@ -10,3 +10,6 @@ coverage/
 *.pyc
 __pycache__/
 crawler/output/
+.gstack/
+
+.vercel

@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MockMaster — 选择面试岗位</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #1A1A2E;
+    --drawer: #222238;
+    --drawer-hover: #2A2A42;
+    --drawer-active: #2D2D45;
+    --gold: #E8C547;
+    --gold-soft: rgba(232, 197, 71, 0.12);
+    --purple: #6C5CE7;
+    --purple-soft: rgba(108, 92, 231, 0.15);
+    --paper: #F7F4EE;
+    --paper-dim: #C8C0B0;
+    --ink: #E8E4DC;
+    --ink-dim: #8A8A9A;
+    --rule: rgba(255,255,255,0.06);
+    --radius: 3px;
+    --font-display: 'Noto Serif SC', 'Georgia', serif;
+    --font-body: 'Inter', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html { font-size: 16px; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- Top Bar ---- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 52px;
+    background: #12121F;
+    border-bottom: 1px solid var(--rule);
+    flex-shrink: 0;
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--paper);
+  }
+
+  .logo span { color: var(--gold); }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 0 12px;
+    height: 32px;
+    width: 240px;
+    transition: all 0.2s ease;
+  }
+
+  .search-box:focus-within {
+    border-color: var(--gold);
+    background: rgba(232, 197, 71, 0.04);
+    width: 300px;
+  }
+
+  .search-box svg {
+    width: 14px;
+    height: 14px;
+    color: var(--ink-dim);
+    flex-shrink: 0;
+  }
+
+  .search-box input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--paper);
+    outline: none;
+    letter-spacing: 0.03em;
+  }
+
+  .search-box input::placeholder {
+    color: var(--ink-dim);
+  }
+
+  .topbar-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: var(--ink-dim);
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+  }
+
+  .topbar-btn:hover {
+    color: var(--paper);
+    background: rgba(255,255,255,0.06);
+  }
+
+  .topbar-btn svg { width: 14px; height: 14px; }
+
+  /* ---- Main Content ---- */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 32px;
+    overflow-y: auto;
+  }
+
+  .main::-webkit-scrollbar { width: 4px; }
+  .main::-webkit-scrollbar-track { background: transparent; }
+  .main::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 10px; }
+
+  /* ---- Hero ---- */
+  .hero {
+    margin-bottom: 32px;
+    max-width: 600px;
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--paper);
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .hero p {
+    font-size: 0.8rem;
+    color: var(--ink-dim);
+    line-height: 1.5;
+  }
+
+  /* ---- Stats Bar ---- */
+  .stats-bar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .stat-item {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .stat-num {
+    font-family: var(--font-mono);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    color: var(--ink-dim);
+    letter-spacing: 0.02em;
+  }
+
+  .stat-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--rule);
+  }
+
+  /* ---- Drawer System ---- */
+  .drawers {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-width: 800px;
+  }
+
+  .drawer {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+  }
+
+  .drawer:hover {
+    border-color: rgba(255,255,255,0.1);
+  }
+
+  .drawer.open {
+    border-color: rgba(232, 197, 71, 0.2);
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--drawer);
+    cursor: pointer;
+    transition: background 0.15s ease;
+    user-select: none;
+  }
+
+  .drawer-header:hover {
+    background: var(--drawer-hover);
+  }
+
+  .drawer.open .drawer-header {
+    background: var(--drawer-active);
+  }
+
+  .drawer-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .drawer-arrow {
+    width: 16px;
+    height: 16px;
+    color: var(--ink-dim);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .drawer.open .drawer-arrow {
+    transform: rotate(90deg);
+    color: var(--gold);
+  }
+
+  .drawer-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+  }
+
+  .drawer-title {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--paper);
+  }
+
+  .drawer-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .drawer-count {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--ink-dim);
+    background: rgba(255,255,255,0.04);
+    padding: 2px 8px;
+    border-radius: var(--radius);
+  }
+
+  .drawer-tags {
+    display: flex;
+    gap: 4px;
+  }
+
+  .drawer-tag {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-dim);
+    opacity: 0.4;
+  }
+
+  /* Drawer Body */
+  .drawer-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #181828;
+  }
+
+  .drawer.open .drawer-body {
+    max-height: 600px;
+  }
+
+  .drawer-content {
+    padding: 12px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Representative Jobs Row */
+  .rep-jobs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .rep-job {
+    padding: 6px 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    font-size: 0.72rem;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: var(--font-body);
+  }
+
+  .rep-job:hover {
+    background: rgba(232, 197, 71, 0.06);
+    border-color: rgba(232, 197, 71, 0.3);
+    color: var(--gold);
+  }
+
+  .rep-job.selected {
+    background: var(--gold-soft);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .more-jobs {
+    font-size: 0.65rem;
+    font-family: var(--font-mono);
+    color: var(--ink-dim);
+    padding: 4px 0;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+
+  .more-jobs:hover {
+    color: var(--gold);
+  }
+
+  /* Full job list (expanded) */
+  .full-jobs {
+    display: none;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-top: 8px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .full-jobs.visible {
+    display: flex;
+  }
+
+  .full-job {
+    padding: 4px 10px;
+    font-size: 0.68rem;
+    color: var(--ink-dim);
+    background: rgba(255,255,255,0.02);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .full-job:hover {
+    color: var(--paper);
+    background: rgba(255,255,255,0.06);
+  }
+
+  .full-job.selected {
+    color: var(--gold);
+    background: var(--gold-soft);
+  }
+
+  /* ---- Bottom Bar ---- */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px 32px;
+    background: #12121F;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 10;
+  }
+
+  .bottom-bar.visible {
+    transform: translateY(0);
+  }
+
+  .bottom-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bottom-selected {
+    font-size: 0.78rem;
+    color: var(--paper);
+    font-weight: 500;
+  }
+
+  .bottom-level {
+    font-size: 0.6rem;
+    font-family: var(--font-mono);
+    color: var(--ink-dim);
+    padding: 2px 8px;
+    background: rgba(255,255,255,0.04);
+    border-radius: var(--radius);
+  }
+
+  .start-btn {
+    padding: 8px 24px;
+    background: var(--gold);
+    color: var(--bg);
+    border: none;
+    border-radius: var(--radius);
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .start-btn:hover {
+    background: #F0D060;
+    transform: translateY(-1px);
+  }
+
+  /* ---- Empty State ---- */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-dim);
+  }
+
+  .empty-state .empty-icon {
+    font-size: 2rem;
+    margin-bottom: 12px;
+    opacity: 0.5;
+  }
+
+  .empty-state p {
+    font-size: 0.8rem;
+    line-height: 1.6;
+  }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 768px) {
+    .main { padding: 20px 16px; }
+    .topbar { padding: 0 16px; }
+    .search-box { width: 160px; }
+    .search-box:focus-within { width: 200px; }
+    .hero h1 { font-size: 1.2rem; }
+    .drawer-header { padding: 12px 14px; }
+    .drawer-content { padding: 10px 14px 14px; }
+    .bottom-bar { padding: 10px 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">MOCK<span>MASTER</span></div>
+  <div class="topbar-actions">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="搜索岗位..." aria-label="搜索岗位">
+    </div>
+    <button class="topbar-btn" title="API Key 配置" aria-label="配置 API Key">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="main">
+  <div class="hero">
+    <h1>选择你的面试岗位</h1>
+    <p>从 158 个主流岗位中选择你要练习的方向。每个岗位配有真实的面试题库和不同风格的面试官。</p>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-num">158</span>
+      <span class="stat-label">个岗位</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-num">12</span>
+      <span class="stat-label">个分类</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-num">3</span>
+      <span class="stat-label">种面试官风格</span>
+    </div>
+  </div>
+
+  <div class="drawers" id="drawers"></div>
+</main>
+
+<div class="bottom-bar" id="bottomBar">
+  <div class="bottom-info">
+    <span class="bottom-selected" id="bottomSelected">未选择</span>
+    <span class="bottom-level" id="bottomLevel">中级 · 1-3年经验</span>
+  </div>
+  <button class="start-btn" id="startBtn">开始面试</button>
+</div>
+
+<script>
+const DATA = [
+  {
+    category: 'tech',
+    name: '技术研发',
+    icon: '⌨',
+    jobs: [
+      { id: 'frontend-engineer', name: '前端工程师' },
+      { id: 'backend-engineer', name: '后端工程师' },
+      { id: 'fullstack-engineer', name: '全栈工程师' },
+      { id: 'mobile-engineer', name: '移动端工程师' },
+      { id: 'algorithm-engineer', name: '算法工程师' },
+      { id: 'data-engineer', name: '数据工程师' },
+      { id: 'ml-engineer', name: '机器学习工程师' },
+      { id: 'ai-engineer', name: 'AI 工程师' },
+      { id: 'embedded-engineer', name: '嵌入式工程师' },
+      { id: 'iot-engineer', name: '物联网工程师' },
+      { id: 'cloud-engineer', name: '云计算工程师' },
+      { id: 'ops-engineer', name: '运维工程师' },
+      { id: 'sre-engineer', name: '站点可靠性工程师' },
+      { id: 'test-dev-engineer', name: '测试开发工程师' },
+      { id: 'security-engineer', name: '安全工程师' },
+      { id: 'blockchain-engineer', name: '区块链工程师' },
+      { id: 'game-developer', name: '游戏开发工程师' },
+      { id: 'graphics-engineer', name: '图形学工程师' },
+      { id: 'compiler-engineer', name: '编译器工程师' },
+      { id: 'db-engineer', name: '数据库工程师' },
+      { id: 'network-engineer', name: '网络工程师' },
+    ]
+  },
+  {
+    category: 'product',
+    name: '产品',
+    icon: '◈',
+    jobs: [
+      { id: 'product-manager', name: '产品经理' },
+      { id: 'data-product-manager', name: '数据产品经理' },
+      { id: 'strategy-product-manager', name: '策略产品经理' },
+      { id: 'growth-product-manager', name: '增长产品经理' },
+      { id: 'user-researcher', name: '用户研究员' },
+      { id: 'product-director', name: '产品总监' },
+    ]
+  },
+  {
+    category: 'design',
+    name: '设计',
+    icon: '◇',
+    jobs: [
+      { id: 'ui-designer', name: 'UI 设计师' },
+      { id: 'ux-designer', name: 'UX 设计师' },
+      { id: 'interaction-designer', name: '交互设计师' },
+      { id: 'visual-designer', name: '视觉设计师' },
+      { id: 'brand-designer', name: '品牌设计师' },
+      { id: 'motion-designer', name: '动效设计师' },
+      { id: 'design-director', name: '设计总监' },
+    ]
+  },
+  {
+    category: 'operations',
+    name: '运营',
+    icon: '◎',
+    jobs: [
+      { id: 'product-operator', name: '产品运营' },
+      { id: 'content-operator', name: '内容运营' },
+      { id: 'event-operator', name: '活动运营' },
+      { id: 'community-operator', name: '社群运营' },
+      { id: 'ecommerce-operator', name: '电商运营' },
+      { id: 'game-operator', name: '游戏运营' },
+      { id: 'user-operator', name: '用户运营' },
+    ]
+  },
+  {
+    category: 'marketing',
+    name: '市场',
+    icon: '✦',
+    jobs: [
+      { id: 'marketing-specialist', name: '市场营销' },
+      { id: 'digital-marketer', name: '数字营销' },
+      { id: 'seo-specialist', name: 'SEO 专员' },
+      { id: 'sem-specialist', name: 'SEM 专员' },
+      { id: 'brand-manager', name: '品牌经理' },
+      { id: 'pr-specialist', name: '公关专员' },
+      { id: 'bd-manager', name: '商务拓展' },
+      { id: 'channel-manager', name: '渠道经理' },
+      { id: 'marketing-director', name: '市场总监' },
+    ]
+  },
+  {
+    category: 'sales',
+    name: '销售',
+    icon: '◆',
+    jobs: [
+      { id: 'key-account-sales', name: '大客户销售' },
+      { id: 'sales-representative', name: '销售代表' },
+      { id: 'sales-director', name: '销售总监' },
+      { id: 'business-manager', name: '商务经理' },
+    ]
+  },
+  {
+    category: 'function',
+    name: '职能',
+    icon: '▣',
+    jobs: [
+      { id: 'hr-specialist', name: '人力资源' },
+      { id: 'recruiter', name: '招聘专员' },
+      { id: 'hrbp', name: 'HRBP' },
+      { id: 'accountant', name: '会计' },
+      { id: 'finance-analyst', name: '财务分析师' },
+      { id: 'legal-specialist', name: '法务专员' },
+      { id: 'admin-specialist', name: '行政专员' },
+      { id: 'project-manager', name: '项目经理' },
+      { id: 'consultant', name: '咨询顾问' },
+    ]
+  },
+  {
+    category: 'emerging',
+    name: '新兴',
+    icon: '⟐',
+    jobs: [
+      { id: 'aigc-engineer', name: 'AIGC 应用工程师' },
+      { id: 'prompt-engineer', name: '提示词工程师' },
+      { id: 'data-annotator', name: '数据标注师' },
+      { id: 'crossborder-operator', name: '跨境电商运营' },
+      { id: 'private-domain-operator', name: '私域流量运营' },
+      { id: 'short-video-producer', name: '短视频编导' },
+      { id: 'live-stream-operator', name: '直播运营' },
+    ]
+  },
+  {
+    category: 'other-tech',
+    name: '测试 / 运维',
+    icon: '⚙',
+    jobs: [
+      { id: 'qa-engineer', name: 'QA 工程师' },
+      { id: 'test-engineer', name: '测试工程师' },
+      { id: 'tech-support', name: '技术支持工程师' },
+      { id: 'implementation-engineer', name: '实施工程师' },
+    ]
+  },
+  {
+    category: 'finance',
+    name: '金融',
+    icon: '$',
+    jobs: [
+      { id: 'financial-analyst', name: '金融分析师' },
+      { id: 'risk-control-engineer', name: '风控工程师' },
+      { id: 'actuary', name: '精算师' },
+    ]
+  },
+  {
+    category: 'education',
+    name: '教育',
+    icon: '♟',
+    jobs: [
+      { id: 'curriculum-designer', name: '课程设计师' },
+      { id: 'edu-product-manager', name: '教育产品经理' },
+      { id: 'teaching-researcher', name: '教研员' },
+    ]
+  },
+  {
+    category: 'healthcare',
+    name: '医疗',
+    icon: '✚',
+    jobs: [
+      { id: 'health-data-analyst', name: '健康数据分析师' },
+      { id: 'medical-informatization', name: '医疗信息化' },
+    ]
+  },
+];
+
+const LEVELS = ['初级', '中级', '高级', '专家'];
+const EXPERIENCES = ['应届', '1-3年', '3-5年', '5-10年', '10年+'];
+
+let selectedJob = null;
+let selectedLevel = 'mid';
+let selectedExp = '1-3';
+
+function renderDrawers(filter = '') {
+  const container = document.getElementById('drawers');
+  container.innerHTML = '';
+
+  const filtered = DATA.map(cat => {
+    const filteredJobs = cat.jobs.filter(j =>
+      j.name.toLowerCase().includes(filter.toLowerCase()) ||
+      cat.name.toLowerCase().includes(filter.toLowerCase())
+    );
+    return { ...cat, jobs: filteredJobs };
+  }).filter(cat => cat.jobs.length > 0);
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <p>没有找到匹配的岗位<br><span style="opacity:0.6;font-size:0.7rem">试试其他关键词</span></p>
+      </div>
+    `;
+    return;
+  }
+
+  filtered.forEach((cat, ci) => {
+    const drawer = document.createElement('div');
+    drawer.className = 'drawer';
+    drawer.dataset.category = cat.category;
+
+    const repJobs = cat.jobs.slice(0, 5);
+    const extraCount = cat.jobs.length - 5;
+
+    drawer.innerHTML = `
+      <div class="drawer-header" onclick="toggleDrawer(this)">
+        <div class="drawer-left">
+          <svg class="drawer-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <div class="drawer-icon">${cat.icon}</div>
+          <span class="drawer-title">${cat.name}</span>
+        </div>
+        <div class="drawer-right">
+          <span class="drawer-count">${cat.jobs.length} 个岗位</span>
+          <div class="drawer-tags">
+            ${cat.jobs.slice(0, 3).map(() => '<span class="drawer-tag"></span>').join('')}
+          </div>
+        </div>
+      </div>
+      <div class="drawer-body">
+        <div class="drawer-content">
+          <div class="rep-jobs">
+            ${repJobs.map(j => `
+              <div class="rep-job ${selectedJob?.id === j.id ? 'selected' : ''}"
+                   onclick="selectJob(event, '${j.id}', '${j.name}')">${j.name}</div>
+            `).join('')}
+            ${extraCount > 0 ? `<span class="more-jobs" onclick="toggleFullJobs(this, ${JSON.stringify(cat.jobs).replace(/"/g, '&quot;')})">等 ${extraCount} 个岗位 ▾</span>` : ''}
+          </div>
+          <div class="full-jobs"></div>
+        </div>
+      </div>
+    `;
+
+    container.appendChild(drawer);
+  });
+}
+
+function toggleDrawer(header) {
+  const drawer = header.parentElement;
+  drawer.classList.toggle('open');
+}
+
+function selectJob(event, jobId, jobName) {
+  event.stopPropagation();
+  selectedJob = { id: jobId, name: jobName };
+
+  // Update visual
+  document.querySelectorAll('.rep-job, .full-job').forEach(el => {
+    el.classList.toggle('selected', el.textContent === jobName);
+  });
+
+  // Show bottom bar
+  const bar = document.getElementById('bottomBar');
+  bar.classList.add('visible');
+  document.getElementById('bottomSelected').textContent = jobName;
+}
+
+function toggleFullJobs(el, allJobs) {
+  const body = el.closest('.drawer-content');
+  const fullJobsDiv = body.querySelector('.full-jobs');
+  const isVisible = fullJobsDiv.classList.contains('visible');
+
+  if (isVisible) {
+    fullJobsDiv.classList.remove('visible');
+    el.textContent = el.textContent.replace('收起', '等');
+  } else {
+    fullJobsDiv.innerHTML = allJobs.map(j =>
+      `<div class="full-job ${selectedJob?.id === j.id ? 'selected' : ''}" onclick="selectJob(event, '${j.id}', '${j.name}')">${j.name}</div>`
+    ).join('');
+    fullJobsDiv.classList.add('visible');
+    el.textContent = el.textContent.replace(/等 \d+ 个岗位/, '收起 ▴');
+  }
+}
+
+// Search
+const searchInput = document.getElementById('searchInput');
+let searchTimeout;
+searchInput.addEventListener('input', (e) => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    renderDrawers(e.target.value);
+  }, 200);
+});
+
+// Initial render
+renderDrawers();
+</script>
+</body>
+</html>
