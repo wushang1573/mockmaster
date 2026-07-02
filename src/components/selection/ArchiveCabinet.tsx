@@ -8,13 +8,13 @@ interface ArchiveCabinetProps {
 }
 
 export function ArchiveCabinet({ jobs, onSelectJob }: ArchiveCabinetProps) {
+  const [step, setStep] = useState(1); // 1: category, 2: job, 3: config
   const [search, setSearch] = useState('');
-  const [openCategories, setOpenCategories] = useState<Set<JobCategory>>(new Set());
+  const [selectedCategory, setSelectedCategory] = useState<JobCategory | null>(null);
   const [selectedJob, setSelectedJob] = useState<string | null>(null);
   const [selectedLevel, setSelectedLevel] = useState('mid');
   const [selectedExperience, setSelectedExperience] = useState('1-3');
   const [selectedStyle, setSelectedStyle] = useState<InterviewerStyle>('gentle');
-  const [showLevelSelector, setShowLevelSelector] = useState(false);
 
   // Group jobs by category
   const categories = useMemo(() => {
@@ -26,237 +26,284 @@ export function ArchiveCabinet({ jobs, onSelectJob }: ArchiveCabinetProps) {
     return Array.from(map.entries()).sort((a, b) => b[1].length - a[1].length);
   }, [jobs]);
 
-  // Filter categories by search
-  const filteredCategories = useMemo(() => {
-    if (!search.trim()) return categories;
-    const q = search.trim().toLowerCase();
-    return categories.filter(([cat, catJobs]) =>
-      catJobs.some(j =>
+  // Get jobs for selected category, filtered by search
+  const filteredJobs = useMemo(() => {
+    if (!selectedCategory) return [];
+    let catJobs = jobs.filter(j => j.category === selectedCategory);
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      catJobs = catJobs.filter(j =>
         j.name.toLowerCase().includes(q) ||
         j.description.toLowerCase().includes(q) ||
         j.requiredSkills.some(s => s.toLowerCase().includes(q))
-      ) || CATEGORY_LABELS[cat].toLowerCase().includes(q)
-    );
-  }, [categories, search]);
+      );
+    }
+    return catJobs;
+  }, [selectedCategory, jobs, search]);
 
-  const toggleCategory = useCallback((cat: JobCategory) => {
-    setOpenCategories(prev => {
-      const next = new Set(prev);
-      if (next.has(cat)) next.delete(cat);
-      else next.add(cat);
-      return next;
-    });
+  const handleSelectCategory = useCallback((cat: JobCategory) => {
+    setSelectedCategory(cat);
+    setSelectedJob(null);
+    setSearch('');
+    setStep(2);
   }, []);
 
   const handleSelectJob = useCallback((jobId: string) => {
     setSelectedJob(jobId);
-    setShowLevelSelector(true);
+    setStep(3);
   }, []);
 
   const handleStart = useCallback(() => {
     if (!selectedJob) return;
-    const job = jobs.find(j => j.id === selectedJob);
-    if (job) {
-      onSelectJob(selectedJob, selectedLevel, selectedExperience, selectedStyle);
-    }
-  }, [selectedJob, selectedLevel, selectedExperience, selectedStyle, jobs, onSelectJob]);
+    onSelectJob(selectedJob, selectedLevel, selectedExperience, selectedStyle);
+  }, [selectedJob, selectedLevel, selectedExperience, selectedStyle, onSelectJob]);
+
+  const handleBack = useCallback(() => {
+    if (step === 2) { setStep(1); setSelectedCategory(null); }
+    else if (step === 3) { setStep(2); setSelectedJob(null); }
+  }, [step]);
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      {/* Search */}
-      <div className="relative mb-6">
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="搜索岗位、技能、描述..."
-          className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-[2px] text-sm text-[#F7F4EE] placeholder:text-[#8A8A9A] focus:outline-none focus:border-[#E8C547] focus:bg-[#E8C547]/5 transition-colors"
-          aria-label="搜索岗位"
-        />
+    <div className="max-w-2xl mx-auto px-4 py-12">
+      {/* Step indicator */}
+      <div className="flex items-center justify-center gap-2 mb-10">
+        {[1, 2, 3].map(s => (
+          <div key={s} className="flex items-center gap-2">
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+              s === step ? 'bg-[#E8C547] text-[#1A1A2E]' : s < step ? 'bg-[#E8C547]/30 text-[#E8C547]' : 'bg-white/5 text-[#8A8A9A]'
+            }`}>
+              {s < step ? '✓' : s}
+            </div>
+            {s < 3 && <div className={`w-12 h-0.5 ${s < step ? 'bg-[#E8C547]' : 'bg-white/10'}`} />}
+          </div>
+        ))}
       </div>
 
-      {/* Level selector (shown when job selected) */}
-      {showLevelSelector && (
-        <div className="mb-6 p-4 bg-white/5 border border-[#E8C547]/30 rounded-[2px]">
-          <p className="text-xs font-mono text-[#E8C547] mb-3 tracking-wider uppercase">
-            面试配置 — {jobs.find(j => j.id === selectedJob)?.name}
+      {/* Step 1: Category Selection */}
+      {step === 1 && (
+        <div>
+          <h1 className="text-2xl font-serif font-bold text-[#F7F4EE] text-center mb-2">
+            选择面试岗位
+          </h1>
+          <p className="text-sm text-[#8A8A9A] text-center mb-8">
+            从 12 个职业大类中选择一个开始练习
           </p>
-          <div className="flex flex-wrap gap-4">
-            <div>
-              <span className="text-[0.6rem] font-mono text-[#8A8A9A] uppercase tracking-wider block mb-1">难度</span>
-              <div className="flex gap-1">
-                {['junior', 'mid', 'senior', 'expert'].map(l => (
-                  <button
-                    key={l}
-                    onClick={() => setSelectedLevel(l)}
-                    className={`px-3 py-1 text-xs rounded-[2px] border transition-colors ${
-                      selectedLevel === l
-                        ? 'bg-[#E8C547] text-[#1A1A2E] border-[#E8C547]'
-                        : 'border-white/10 text-[#8A8A9A] hover:border-white/30'
-                    }`}
-                  >
-                    {l === 'junior' ? '初级' : l === 'mid' ? '中级' : l === 'senior' ? '高级' : '专家'}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <span className="text-[0.6rem] font-mono text-[#8A8A9A] uppercase tracking-wider block mb-1">经验</span>
-              <div className="flex gap-1">
-                {['fresh', '1-3', '3-5', '5-10', '10+'].map(e => (
-                  <button
-                    key={e}
-                    onClick={() => setSelectedExperience(e)}
-                    className={`px-3 py-1 text-xs rounded-[2px] border transition-colors ${
-                      selectedExperience === e
-                        ? 'bg-[#E8C547] text-[#1A1A2E] border-[#E8C547]'
-                        : 'border-white/10 text-[#8A8A9A] hover:border-white/30'
-                    }`}
-                  >
-                    {e === 'fresh' ? '应届' : e}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <span className="text-[0.6rem] font-mono text-[#8A8A9A] uppercase tracking-wider block mb-1">风格</span>
-              <div className="flex gap-1">
-                {([
-                  { key: 'gentle', label: '温和引导' },
-                  { key: 'technical', label: '技术深挖' },
-                  { key: 'stress', label: '压力面试' },
-                ] as const).map(s => (
-                  <button
-                    key={s.key}
-                    onClick={() => setSelectedStyle(s.key)}
-                    className={`px-3 py-1 text-xs rounded-[2px] border transition-colors ${
-                      selectedStyle === s.key
-                        ? 'bg-[#6C5CE7] text-white border-[#6C5CE7]'
-                        : 'border-white/10 text-[#8A8A9A] hover:border-white/30'
-                    }`}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+
+          {/* Search */}
+          <div className="mb-8">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="搜索岗位..."
+              className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-[2px] text-sm text-[#F7F4EE] placeholder:text-[#8A8A9A] focus:outline-none focus:border-[#E8C547] transition-colors"
+              aria-label="搜索岗位"
+            />
+          </div>
+
+          {/* Category Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {categories.map(([cat, catJobs]) => {
+              const filtered = catJobs.filter(j =>
+                j.name.toLowerCase().includes(search.toLowerCase()) ||
+                j.description.toLowerCase().includes(search.toLowerCase()) ||
+                j.requiredSkills.some(s => s.toLowerCase().includes(search.toLowerCase()))
+              );
+              if (search && filtered.length === 0) return null;
+
+              return (
+                <button
+                  key={cat}
+                  onClick={() => handleSelectCategory(cat)}
+                  className="p-4 bg-white/[0.02] border border-white/5 rounded-[2px] text-left hover:bg-white/[0.04] hover:border-[#E8C547]/30 transition-all group"
+                >
+                  <div className="text-2xl mb-2">{CATEGORY_ICONS[cat]}</div>
+                  <div className="text-sm font-medium text-[#F7F4EE] group-hover:text-[#E8C547] transition-colors">
+                    {CATEGORY_LABELS[cat]}
+                  </div>
+                  <div className="text-[0.6rem] font-mono text-[#8A8A9A] mt-1">
+                    {filtered.length || catJobs.length} 个岗位
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {/* Drawers */}
-      <div className="space-y-1">
-        {filteredCategories.length === 0 ? (
-          <div className="text-center py-16 text-[#8A8A9A] text-sm">
-            没有找到匹配的岗位，试试其他关键词？
-          </div>
-        ) : (
-          filteredCategories.map(([cat, catJobs]) => {
-            const isOpen = openCategories.has(cat);
-            const repJobs = catJobs.slice(0, 5);
-            const extraCount = catJobs.length - 5;
+      {/* Step 2: Job Selection */}
+      {step === 2 && selectedCategory && (
+        <div>
+          <button
+            onClick={handleBack}
+            className="flex items-center gap-1 text-sm text-[#8A8A9A] hover:text-[#E8C547] transition-colors mb-6"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"/></svg>
+            返回分类
+          </button>
 
-            return (
-              <div
-                key={cat}
-                className={`border border-white/5 rounded-[2px] overflow-hidden transition-colors ${
-                  isOpen ? 'border-[#E8C547]/20' : 'hover:border-white/10'
-                }`}
-              >
-                {/* Drawer Header */}
+          <div className="flex items-center gap-3 mb-2">
+            <span className="text-2xl">{CATEGORY_ICONS[selectedCategory]}</span>
+            <h2 className="text-xl font-serif font-bold text-[#F7F4EE]">
+              {CATEGORY_LABELS[selectedCategory]}
+            </h2>
+            <span className="text-xs font-mono text-[#8A8A9A]">
+              {jobs.filter(j => j.category === selectedCategory).length} 个岗位
+            </span>
+          </div>
+
+          {/* Search within category */}
+          <div className="mb-6">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="搜索具体岗位..."
+              className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-[2px] text-sm text-[#F7F4EE] placeholder:text-[#8A8A9A] focus:outline-none focus:border-[#E8C547] transition-colors"
+              aria-label="搜索岗位"
+            />
+          </div>
+
+          {/* Job List */}
+          <div className="space-y-1">
+            {filteredJobs.length === 0 ? (
+              <div className="text-center py-12 text-[#8A8A9A] text-sm">
+                没有找到匹配的岗位
+              </div>
+            ) : (
+              filteredJobs.map(job => (
                 <button
-                  onClick={() => toggleCategory(cat)}
-                  className="w-full flex items-center justify-between px-4 py-3 bg-white/[0.02] hover:bg-white/[0.04] transition-colors"
-                  aria-expanded={isOpen}
+                  key={job.id}
+                  onClick={() => handleSelectJob(job.id)}
+                  className="w-full p-4 bg-white/[0.02] border border-white/5 rounded-[2px] text-left hover:bg-white/[0.04] hover:border-[#E8C547]/30 transition-all group"
                 >
-                  <div className="flex items-center gap-3">
-                    <svg
-                      className={`w-4 h-4 text-[#8A8A9A] transition-transform duration-200 ${isOpen ? 'rotate-90 text-[#E8C547]' : ''}`}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
-                    <span className="text-base">{CATEGORY_ICONS[cat]}</span>
-                    <span className="text-sm font-medium text-[#F7F4EE]">{CATEGORY_LABELS[cat]}</span>
+                  <div className="text-sm font-medium text-[#F7F4EE] group-hover:text-[#E8C547] transition-colors">
+                    {job.name}
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-[0.6rem] font-mono text-[#8A8A9A] bg-white/[0.03] px-2 py-0.5 rounded-[1px]">
-                      {catJobs.length} 个岗位
-                    </span>
-                    <div className="flex gap-0.5">
-                      {Array.from({ length: Math.min(3, catJobs.length) }).map((_, i) => (
-                        <div key={i} className="w-1.5 h-1.5 rounded-full bg-[#8A8A9A] opacity-30" />
-                      ))}
-                    </div>
+                  <div className="text-[0.65rem] text-[#8A8A9A] mt-1 line-clamp-2">
+                    {job.description}
+                  </div>
+                  <div className="flex flex-wrap gap-1 mt-2">
+                    {job.requiredSkills.slice(0, 4).map(skill => (
+                      <span key={skill} className="text-[0.55rem] px-1.5 py-0.5 bg-white/[0.03] text-[#636E72] rounded-[1px]">
+                        {skill}
+                      </span>
+                    ))}
+                    {job.requiredSkills.length > 4 && (
+                      <span className="text-[0.55rem] text-[#8A8A9A]">+{job.requiredSkills.length - 4}</span>
+                    )}
                   </div>
                 </button>
-
-                {/* Drawer Body */}
-                {isOpen && (
-                  <div className="px-4 pb-4">
-                    {/* Representative jobs */}
-                    <div className="flex flex-wrap gap-2 mb-3">
-                      {repJobs.map(job => (
-                        <button
-                          key={job.id}
-                          onClick={() => handleSelectJob(job.id)}
-                          className={`px-3 py-1.5 text-xs rounded-[2px] border transition-all ${
-                            selectedJob === job.id
-                              ? 'bg-[#E8C547]/10 border-[#E8C547] text-[#E8C547]'
-                              : 'bg-white/[0.02] border-white/5 text-[#C8C0B0] hover:bg-white/[0.04] hover:border-white/15'
-                          }`}
-                        >
-                          {job.name}
-                        </button>
-                      ))}
-                      {extraCount > 0 && (
-                        <span className="px-2 py-1.5 text-[0.6rem] font-mono text-[#8A8A9A]">
-                          +{extraCount} more
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Full job list */}
-                    <div className="flex flex-wrap gap-1 pt-2 border-t border-white/5">
-                      {catJobs.map(job => (
-                        <button
-                          key={job.id}
-                          onClick={() => handleSelectJob(job.id)}
-                          className={`px-2 py-1 text-[0.6rem] rounded-[1px] transition-colors ${
-                            selectedJob === job.id
-                              ? 'bg-[#E8C547]/10 text-[#E8C547]'
-                              : 'text-[#636E72] hover:text-[#C8C0B0]'
-                          }`}
-                        >
-                          {job.name}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })
-        )}
-      </div>
-
-      {/* Start button */}
-      {selectedJob && (
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-[#12121F]/95 backdrop-blur-sm border-t border-white/5 flex items-center justify-between">
-          <div>
-            <p className="text-sm text-[#F7F4EE] font-medium">
-              {jobs.find(j => j.id === selectedJob)?.name}
-            </p>
-            <p className="text-[0.6rem] font-mono text-[#8A8A9A]">
-              {selectedLevel} · {selectedExperience}年经验
-            </p>
+              ))
+            )}
           </div>
+        </div>
+      )}
+
+      {/* Step 3: Configuration */}
+      {step === 3 && selectedJob && (
+        <div>
+          <button
+            onClick={handleBack}
+            className="flex items-center gap-1 text-sm text-[#8A8A9A] hover:text-[#E8C547] transition-colors mb-6"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"/></svg>
+            返回选择岗位
+          </button>
+
+          <h2 className="text-xl font-serif font-bold text-[#F7F4EE] mb-1">
+            {jobs.find(j => j.id === selectedJob)?.name}
+          </h2>
+          <p className="text-xs text-[#8A8A9A] mb-8">
+            配置你的面试参数
+          </p>
+
+          {/* Difficulty */}
+          <div className="mb-6">
+            <label className="text-xs font-mono text-[#8A8A9A] uppercase tracking-wider block mb-2">
+              难度
+            </label>
+            <div className="flex gap-2">
+              {([
+                { key: 'junior', label: '初级' },
+                { key: 'mid', label: '中级' },
+                { key: 'senior', label: '高级' },
+                { key: 'expert', label: '专家' },
+              ] as const).map(l => (
+                <button
+                  key={l.key}
+                  onClick={() => setSelectedLevel(l.key)}
+                  className={`flex-1 py-2 text-xs rounded-[2px] border transition-all ${
+                    selectedLevel === l.key
+                      ? 'bg-[#E8C547] text-[#1A1A2E] border-[#E8C547] font-bold'
+                      : 'border-white/10 text-[#8A8A9A] hover:border-white/30'
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Experience */}
+          <div className="mb-6">
+            <label className="text-xs font-mono text-[#8A8A9A] uppercase tracking-wider block mb-2">
+              经验要求
+            </label>
+            <div className="flex gap-2">
+              {([
+                { key: 'fresh', label: '应届' },
+                { key: '1-3', label: '1-3年' },
+                { key: '3-5', label: '3-5年' },
+                { key: '5-10', label: '5-10年' },
+                { key: '10+', label: '10年+' },
+              ] as const).map(e => (
+                <button
+                  key={e.key}
+                  onClick={() => setSelectedExperience(e.key)}
+                  className={`flex-1 py-2 text-xs rounded-[2px] border transition-all ${
+                    selectedExperience === e.key
+                      ? 'bg-[#E8C547] text-[#1A1A2E] border-[#E8C547] font-bold'
+                      : 'border-white/10 text-[#8A8A9A] hover:border-white/30'
+                  }`}
+                >
+                  {e.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Interviewer Style */}
+          <div className="mb-8">
+            <label className="text-xs font-mono text-[#8A8A9A] uppercase tracking-wider block mb-2">
+              面试官风格
+            </label>
+            <div className="flex gap-2">
+              {([
+                { key: 'gentle', label: '温和引导', desc: '友好氛围，循序渐进' },
+                { key: 'technical', label: '技术深挖', desc: '专注细节，层层递进' },
+                { key: 'stress', label: '压力面试', desc: '连续追问，限时回答' },
+              ] as const).map(s => (
+                <button
+                  key={s.key}
+                  onClick={() => setSelectedStyle(s.key)}
+                  className={`flex-1 py-2 px-3 rounded-[2px] border transition-all text-left ${
+                    selectedStyle === s.key
+                      ? 'bg-[#6C5CE7] text-white border-[#6C5CE7]'
+                      : 'border-white/10 text-[#8A8A9A] hover:border-white/30'
+                  }`}
+                >
+                  <div className="text-xs font-medium">{s.label}</div>
+                  <div className="text-[0.55rem] opacity-70 mt-0.5">{s.desc}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Start Button */}
           <button
             onClick={handleStart}
-            className="px-8 py-2.5 bg-[#E8C547] text-[#1A1A2E] text-xs font-bold font-mono tracking-wider uppercase rounded-[2px] hover:bg-[#F0D060] transition-colors cursor-pointer"
+            className="w-full py-3 bg-[#E8C547] text-[#1A1A2E] text-sm font-bold font-mono tracking-wider uppercase rounded-[2px] hover:bg-[#F0D060] transition-colors cursor-pointer"
           >
             开始面试
           </button>
